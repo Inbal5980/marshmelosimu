@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>חדר בועות הפטל - תרגול מרשמלו</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #FFB6C1 0%, #FFC0CB 50%, #FFD9E5 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 2vh;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1000px; /* מעט גמישות למסכים רגילים */
+            background: linear-gradient(to bottom, #FFF0F5, #FFE4E9);
+            border-radius: 3vh;
+            box-shadow: 0 1vh 3vh rgba(255, 105, 180, 0.3);
+            padding: 3vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .title {
+            text-align: center;
+            color: #C71585;
+            font-size: 3.5vh;
+            font-weight: bold;
+            margin-bottom: 2vh;
+            text-shadow: 0.2vh 0.2vh 0.5vh rgba(199, 21, 133, 0.2);
+            z-index: 10;
+        }
+        
+        .story {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 2vh;
+            border-radius: 2vh;
+            margin-bottom: 2vh;
+            font-size: 2.2vh;
+            line-height: 1.6;
+            color: #8B008B;
+            text-align: center;
+            border: 0.3vh solid #FFB6C1;
+            z-index: 10;
+        }
+        
+        .workspace {
+            display: flex;
+            gap: 3vh;
+            flex: 1;
+            margin-bottom: 2vh;
+            z-index: 10;
+        }
+        
+        .person-section {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 2vh;
+            padding: 2vh;
+            border: 0.3vh solid #FF69B4;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .person-title {
+            font-size: 2.5vh;
+            font-weight: bold;
+            color: #C71585;
+            text-align: center;
+            margin-bottom: 1.5vh;
+        }
+        
+        .counter {
+            text-align: center;
+            font-size: 2vh;
+            color: #8B008B;
+            margin-bottom: 1vh;
+            font-weight: bold;
+        }
+        
+        .marshmallow-grid {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 1vh;
+            flex: 1;
+            padding: 1vh;
+            align-content: start;
+        }
+        
+        .marshmallow {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #FFE4E9, #FFB6C1);
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5vh;
+            transition: all 0.3s ease;
+            border: 0.3vh solid #FF69B4;
+            box-shadow: 0 0.5vh 1vh rgba(255, 105, 180, 0.3);
+            user-select: none;
+        }
+        
+        .marshmallow:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0.8vh 1.5vh rgba(255, 105, 180, 0.5);
+        }
+        
+        .marshmallow.removed {
+            background: linear-gradient(135deg, #D3D3D3, #A9A9A9);
+            opacity: 0.5;
+            cursor: not-allowed;
+            border-color: #999;
+            transform: scale(0.9);
+        }
+        
+        .result-section {
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            padding: 2vh;
+            border-radius: 2vh;
+            text-align: center;
+            font-size: 2.5vh;
+            font-weight: bold;
+            box-shadow: 0 0.5vh 1.5vh rgba(255, 20, 147, 0.4);
+            z-index: 10;
+        }
+        
+        .reset-btn {
+            background: linear-gradient(135deg, #32CD32, #228B22);
+            color: white;
+            border: none;
+            padding: 1.5vh 4vh;
+            font-size: 2.2vh;
+            font-weight: bold;
+            border-radius: 1.5vh;
+            cursor: pointer;
+            margin-top: 1.5vh;
+            box-shadow: 0 0.5vh 1vh rgba(50, 205, 50, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .reset-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0.8vh 1.5vh rgba(50, 205, 50, 0.5);
+        }
+        
+        .bubbles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(255, 182, 193, 0.3));
+            border-radius: 50%;
+            animation: float 6s infinite ease-in-out;
+            opacity: 0.6;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            50% { transform: translateY(-3vh) translateX(2vh); }
+        }
+
+        /* התאמה למובייל */
+        @media (max-width: 768px) {
+            .workspace {
+                flex-direction: column;
+            }
+            .marshmallow-grid {
+                grid-template-columns: repeat(6, 1fr);
+            }
+            .title {
+                font-size: 3vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bubbles" id="bubbles"></div>
+        
+        <div class="title">🍬 חֶדֶר בּוּעוֹת הַפֶּטֶל 🍬</div>
+        
+        <div class="story">
+            פְּרוֹפֵסוֹר סֻכָּרוֹבִיץ הֵכִין 24 מַרְשְׁמֵלוֹ. גְּבֶרֶת מָמתָקִית הֵכִינָה 17 מַרְשְׁמֵלוֹ.<br>
+            בְּמַהֲלַךְ הַנִּסּוּי 8 מַרְשְׁמֵלוֹ שֶׁל הַפְּרוֹפֵסוֹר הִצְטַמְּקוּ!<br>
+            <strong>לַחֲצוּ עַל הַמַּרְשְׁמֵלוֹ כְּדֵי לְהַצְטַמֵּק אוֹתָם וְלִרְאוֹת אֶת הַהֶפְרֵשׁ!</strong>
+        </div>
+        
+        <div class="workspace">
+            <div class="person-section">
+                <div class="person-title">👨‍🔬 פְּרוֹפֵסוֹר סֻכָּרוֹבִיץ</div>
+                <div class="counter">מַרְשְׁמֵלוֹ נוֹכְחִיִּים: <span id="professorCount">24</span></div>
+                <div class="marshmallow-grid" id="professorGrid"></div>
+            </div>
+            
+            <div class="person-section">
+                <div class="person-title">👩‍🍳 גְּבֶרֶת מָמתָקִית</div>
+                <div class="counter">מַרְשְׁמֵלוֹ נוֹכְחִיִּים: <span id="ladyCount">17</span></div>
+                <div class="marshmallow-grid" id="ladyGrid"></div>
+            </div>
+        </div>
+        
+        <div class="result-section">
+            הֶפְרֵשׁ: <span id="difference">7</span> מַרְשְׁמֵלוֹ
+            <br>
+            <button class="reset-btn" onclick="resetGame()">🔄 אִפּוּס וְהַתְחָלָה מֵחָדָש</button>
+        </div>
+    </div>
+
+    <script>
+        let professorRemoved = 0;
+        const PROFESSOR_TOTAL = 24;
+        const LADY_TOTAL = 17;
+        
+        // Create bubbles background
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            bubblesContainer.innerHTML = ''; // ניקוי בועות ישנות אם יש
+            for (let i = 0; i < 15; i++) {
+                const bubble = document.createElement('div');
+                bubble.className = 'bubble';
+                const size = Math.random() * 4 + 2;
+                bubble.style.width = size + 'vh';
+                bubble.style.height = size + 'vh';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.top = Math.random() * 100 + '%';
+                bubble.style.animationDelay = Math.random() * 6 + 's';
+                bubble.style.animationDuration = (Math.random() * 4 + 4) + 's';
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        // Create marshmallows
+        function createMarshmallows() {
+            const professorGrid = document.getElementById('professorGrid');
+            const ladyGrid = document.getElementById('ladyGrid');
+            
+            professorGrid.innerHTML = '';
+            ladyGrid.innerHTML = '';
+            
+            // Professor's marshmallows
+            for (let i = 0; i < PROFESSOR_TOTAL; i++) {
+                const marshmallow = document.createElement('div');
+                marshmallow.className = 'marshmallow';
+                marshmallow.textContent = '🍥';
+                marshmallow.dataset.index = i;
+                // רק למרשמלו של הפרופסור יש אירוע לחיצה
+                marshmallow.addEventListener('click', () => removeMarshmallow(marshmallow));
+                professorGrid.appendChild(marshmallow);
+            }
+            
+            // Lady's marshmallows
+            for (let i = 0; i < LADY_TOTAL; i++) {
+                const marshmallow = document.createElement('div');
+                marshmallow.className = 'marshmallow';
+                marshmallow.textContent = '🍥';
+                // למרשמלו של הגברת אין אירוע לחיצה (לפי הבקשה)
+                ladyGrid.appendChild(marshmallow);
+            }
+        }
+        
+        function removeMarshmallow(element) {
+            if (element.classList.contains('removed')) return;
+            
+            element.classList.add('removed');
+            element.textContent = '💨'; // אייקון של "פוף" או רוח
+            professorRemoved++;
+            
+            updateCounts();
+        }
+        
+        function updateCounts() {
+            const currentProfessor = PROFESSOR_TOTAL - professorRemoved;
+            document.getElementById('professorCount').textContent = currentProfessor;
+            
+            // חישוב ההפרש (ערך מוחלט)
+            const difference = currentProfessor - LADY_TOTAL;
+            document.getElementById('difference').textContent = Math.abs(difference);
+        }
+        
+        function resetGame() {
+            professorRemoved = 0;
+            createMarshmallows();
+            updateCounts();
+            createBubbles(); // רענון בועות לכיף
+        }
+        
+        // Initialize
+        window.onload = function() {
+            createBubbles();
+            createMarshmallows();
+            updateCounts();
+        };
+    </script>
+</body>
+</html>
